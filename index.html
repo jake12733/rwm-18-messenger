@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RiseWithMore · 메신저 대화로 보는 회사</title>
+<meta name="description" content="라이즈위드모어(라윗모)와 채팅으로 만나 보세요. 반려동물 3D 추모 공간 펫스타웨이, 직접 만든 AI 시스템 DOMINION, 두 번째 프로젝트 서울포르마, 유튜브·인스타그램·스레드 채널까지 대화로 안내합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RiseWithMore · 메신저 대화로 보는 회사">
+<meta property="og:description" content="라윗모 봇에게 말을 걸면 펫스타웨이 화면, DOMINION 기록, 채널과 연락처를 대화로 보여 줍니다.">
+<meta property="og:url" content="https://jake12733.github.io/rwm-18-messenger/">
+<meta property="og:image" content="https://jake12733.github.io/rwm-18-messenger/assets/og.jpg">
+<meta name="theme-color" content="#173B2E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%232F6A50'/%3E%3Cpath d='M13 26a7 7 0 0 1 14 0' fill='%238FD3A3'/%3E%3Cpath d='M9 26h22M20 9v9M16.5 12.5 20 9l3.5 3.5' stroke='%23FBFAF4' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--pine:#173B2E;--pine2:#1F4A3A;--pine3:#2A5C48;--moss:#2F6A50;--sage:#DCE5D8;--paper:#FBFAF4;--ink:#18271F;--mute:#5C6F65;--mint:#8FD3A3;--line:#C9D5C5;--soft:#EEF2EA}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100dvh;overflow:hidden;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--pine);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--mint);outline-offset:2px}
+img{display:block;max-width:100%}
+.seo{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.app{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;height:100dvh}
+.app.no-profile{grid-template-columns:300px minmax(0,1fr) 0}
+.app.no-profile .profile{display:none}
+
+/* 대화방 목록 */
+.rooms{background:var(--pine);color:#E6EEE8;display:flex;flex-direction:column;min-height:0}
+.rooms-h{padding:22px 20px 14px;display:flex;align-items:center;gap:10px}
+.rooms-h h1{font-size:19px;font-weight:800;margin:0;letter-spacing:-.02em}
+.rooms-h small{display:block;font-size:12px;color:#9DB8A9;font-weight:500;margin-top:2px}
+.rooms-h .x{margin-left:auto;display:none}
+.find{margin:0 16px 10px;position:relative}
+.find input{width:100%;border:0;border-radius:12px;background:var(--pine2);color:#fff;padding:10px 12px 10px 36px;font-size:14px}
+.find input::placeholder{color:#8FA99A}
+.find svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.7}
+.list{list-style:none;margin:0;padding:0 8px;overflow-y:auto;flex:1}
+.room{display:flex;gap:12px;align-items:center;width:100%;padding:11px 12px;border:0;background:none;border-radius:14px;text-align:left;color:inherit}
+.room:hover{background:var(--pine2)}
+.room[aria-current="true"]{background:var(--pine3)}
+.room .av{flex:none}
+.room .rt{flex:1;min-width:0}
+.room .rn{display:flex;align-items:baseline;gap:6px}
+.room b{font-size:15px;font-weight:700}
+.room time{margin-left:auto;font-size:11px;color:#93AE9F;flex:none}
+.room .pv{display:flex;gap:8px;align-items:center;margin-top:3px}
+.room .pv span{font-size:13px;color:#B3C8BB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.badge{flex:none;min-width:20px;height:20px;border-radius:10px;background:var(--mint);color:var(--pine);font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 6px}
+.badge.dot{min-width:9px;width:9px;height:9px;padding:0}
+.badge[hidden]{display:none}
+.rooms-f{padding:14px 20px 18px;font-size:12px;color:#8FA99A;line-height:1.6;border-top:1px solid var(--pine2)}
+
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-weight:800;color:var(--paper)}
+.av svg{width:100%;height:100%}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.d{background:#0F2A20;font-size:19px;border:1.5px solid #3C6B57}
+.av.c{background:#3E7C5E}
+.av.m{background:#5B7F6C}
+.av.sm{width:36px;height:36px}
+
+/* 가운데 대화 */
+.chat{display:flex;flex-direction:column;min-width:0;min-height:0;background-color:var(--sage);background-image:radial-gradient(rgba(23,59,46,.08) 1px,transparent 1.2px);background-size:20px 20px}
+.chat-h{flex:none;height:66px;display:flex;align-items:center;gap:12px;padding:0 18px;background:var(--paper);border-bottom:1px solid var(--line)}
+.chat-h .who{min-width:0;flex:1}
+.chat-h b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em}
+.chat-h small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}
+.chat-h small i{width:8px;height:8px;border-radius:50%;background:#3FA66B;display:inline-block}
+.ib{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:var(--pine)}
+.ib:hover{background:var(--soft)}
+.back{display:none}
+.threads{flex:1;min-height:0;position:relative}
+.thread{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:20px 22px 12px;display:none;scroll-behavior:smooth}
+.thread.on{display:block}
+.in{max-width:780px;margin:0 auto}
+.day{display:flex;justify-content:center;margin:4px 0 18px}
+.day span{background:rgba(23,59,46,.12);color:var(--pine);font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px}
+
+.row{display:flex;gap:10px;align-items:flex-start;margin:3px 0}
+.row.gap{margin-top:16px}
+.row .av{margin-top:2px}
+.row .spacer{width:36px;flex:none}
+.col{min-width:0;max-width:min(560px,calc(100% - 46px));display:flex;flex-direction:column;align-items:flex-start}
+.nm{font-size:12.5px;font-weight:700;color:var(--pine);margin:0 0 5px 2px}
+.line{display:flex;align-items:flex-end;gap:6px;max-width:100%}
+.meta{font-size:11px;color:var(--mute);white-space:nowrap;line-height:1.3;flex:none;text-align:right}
+.meta[hidden]{display:none}
+.meta .rd{display:block;color:var(--moss);font-weight:700}
+.b{background:var(--paper);border-radius:18px;padding:10px 14px;line-height:1.6;font-size:15px;box-shadow:0 1px 0 rgba(23,59,46,.1);min-width:0;max-width:100%}
+.first .b{border-top-left-radius:5px}
+.b p{margin:0}
+.b p+p{margin-top:6px}
+.b.wide{width:min(460px,100%)}
+.b.media{padding:6px}
+.b.media .cap{padding:8px 8px 4px;font-size:14px;color:var(--mute);line-height:1.5}
+.row.me{justify-content:flex-end}
+.row.me .col{align-items:flex-end;max-width:min(520px,85%)}
+.row.me .line{flex-direction:row-reverse}
+.row.me .b{background:var(--moss);color:#F4F8F2;border-top-right-radius:5px}
+.row.me + .row.me .b{border-top-right-radius:18px}
+.row.me .meta{text-align:right}
+
+.typing .b{display:flex;gap:5px;padding:14px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--moss);opacity:.35;animation:dot 1.1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+.who-typing{font-size:12.5px;color:var(--mute);height:0;overflow:visible}
+
+.pop{animation:pop .28s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+
+/* 카드들 */
+.list-card{display:grid;gap:2px;margin-top:4px}
+.list-card button,.list-card a{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;text-align:left;border:0;background:var(--soft);border-radius:12px;padding:10px 12px;text-decoration:none}
+.list-card button:hover,.list-card a:hover{background:#E2EADD}
+.list-card .k{grid-row:span 2;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;overflow:hidden;font-weight:800;color:var(--paper);font-size:15px}
+.list-card .k img{width:100%;height:100%;object-fit:cover}
+.list-card strong{font-size:14.5px}
+.list-card span{font-size:13px;color:var(--mute)}
+.ttl{font-weight:800;font-size:15px;margin:2px 0 8px}
+
+.album{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:14px;overflow:hidden}
+.album button{border:0;padding:0;position:relative;aspect-ratio:16/10;background:#243;overflow:hidden}
+.album img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.album button:hover img{transform:scale(1.04)}
+.album .more{position:absolute;inset:0;background:rgba(15,42,32,.62);color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center}
+
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pills span{background:var(--soft);border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:600;color:var(--pine)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px}
+.chain span{background:var(--pine);color:var(--paper);border-radius:8px;padding:5px 10px;font-size:13.5px;font-weight:700}
+.chain em{font-style:normal;color:var(--moss);font-weight:800}
+
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.nums div{background:var(--pine);color:var(--paper);border-radius:14px;padding:12px 14px 10px}
+.nums b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{font-size:12.5px;color:#B7CDBF;line-height:1.4;display:block;margin-top:3px}
+.nums .full{grid-column:1/-1}
+.note{font-size:12px;color:var(--mute);margin-top:8px!important}
+
+.link{display:flex;gap:12px;text-decoration:none;align-items:stretch;background:var(--soft);border-radius:14px;overflow:hidden;margin-top:6px}
+.link:hover{background:#E2EADD}
+.link .th{width:92px;flex:none;background:#243}
+.link .th img{width:100%;height:100%;object-fit:cover}
+.link .th.v{width:74px}
+.link .bd{padding:10px 12px 10px 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+.link strong{font-size:14.5px;line-height:1.4}
+.link span{font-size:13px;color:var(--mute);line-height:1.45}
+.link em{font-style:normal;font-size:12px;color:var(--moss);font-weight:700;margin-top:auto}
+.link.big{flex-direction:column;gap:0}
+.link.big .th{width:100%;aspect-ratio:16/8}
+.link.big .bd{padding:10px 12px}
+
+.sns-h{display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:8px}
+.sns-h .k{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.sns-h strong{display:block;font-size:14.5px}
+.sns-h span{font-size:12.5px;color:var(--mute)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.strip a{flex:none;width:118px;text-decoration:none;scroll-snap-align:start}
+.strip .sh{display:block;position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#243}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip .vw{position:absolute;left:6px;top:6px;background:rgba(15,42,32,.8);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px}
+.strip p{font-size:12px;line-height:1.4;margin:6px 2px 0;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.quote{border-left:3px solid var(--moss);padding:6px 0 6px 12px;margin:4px 0 8px;font-size:15px}
+
+.info{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;margin:4px 0 0}
+.info dt{color:var(--mute);white-space:nowrap}
+.info dd{margin:0}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:var(--moss);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:700;text-decoration:none;font-size:14.5px}
+.btn:hover{background:var(--pine)}
+.btn.ghost{background:var(--soft);color:var(--pine)}
+.steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:6px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:0 10px;align-items:start}
+.steps li::before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--pine);color:var(--paper);display:grid;place-items:center;font-weight:800;font-size:13px}
+.steps strong{font-size:14.5px}
+.steps span{font-size:13px;color:var(--mute)}
+video,model-viewer{display:block;width:100%;border-radius:12px;background:#231f4a}
+video{aspect-ratio:16/10}
+model-viewer{height:300px;background:#1b1712}
+.obj{position:relative}
+.obj .btn{position:absolute;left:10px;bottom:10px;margin:0}
+.summary{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
+
+/* 빠른 답장·입력 */
+.chips{flex:none;display:flex;gap:8px;overflow-x:auto;padding:10px 18px;scrollbar-width:none;min-height:56px;align-items:center}
+.chips::-webkit-scrollbar{display:none}
+.chips .in2{display:flex;gap:8px;margin:0 auto;max-width:780px;width:100%;flex-wrap:wrap}
+.chip{flex:none;border:1.5px solid var(--moss);background:var(--paper);color:var(--moss);border-radius:999px;padding:8px 15px;font-weight:700;font-size:14px;white-space:nowrap;transition:background .15s,color .15s}
+@media (hover:hover){.chip:hover{background:var(--moss);color:#fff}}
+.chip:active{transform:scale(.97)}
+.composer{flex:none;display:flex;gap:8px;align-items:center;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.composer form{display:flex;gap:8px;max-width:780px;margin:0 auto;width:100%}
+.composer input{flex:1;min-width:0;border:1.5px solid transparent;background:var(--soft);border-radius:22px;padding:11px 16px;font-size:15px}
+.composer input:focus{outline:none;border-color:var(--moss);background:#fff}
+.send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--moss);color:#fff;display:grid;place-items:center}
+.send:hover{background:var(--pine)}
+
+/* 오른쪽 프로필 */
+.profile{background:var(--paper);overflow-y:auto;border-left:1px solid var(--line);min-height:0}
+.pf-top{padding:30px 24px 20px;text-align:center;border-bottom:1px solid var(--line);position:relative}
+.pf-top .av{width:88px;height:88px;margin:0 auto 12px}
+.pf-top h2{margin:0;font-size:20px;font-weight:800}
+.pf-top p{margin:6px 0 0;font-size:13.5px;color:var(--mute);line-height:1.55}
+.pf-top .x{position:absolute;right:12px;top:12px;display:none}
+.pf-sec{padding:18px 24px;border-bottom:1px solid var(--line)}
+.pf-sec h3{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--mute)}
+.pf-sec h3 b{color:var(--ink);margin-left:4px}
+.shared{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.shared button{border:0;padding:0;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#243}
+.shared img{width:100%;height:100%;object-fit:cover}
+.pf-links{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pf-links a{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:10px;text-decoration:none;font-size:14px}
+.pf-links a:hover{background:var(--soft)}
+.pf-links .k{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none}
+.pf-links small{margin-left:auto;color:var(--mute);font-size:12px}
+.legal{padding:18px 24px 26px;font-size:12px;color:var(--mute);line-height:1.75}
+.legal strong{color:var(--ink);font-size:13px}
+.legal a{color:var(--moss)}
+
+/* 사진 크게 보기 */
+.viewer{position:fixed;inset:0;z-index:60;background:rgba(10,26,19,.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:60px 16px 30px}
+.viewer.on{display:flex}
+.viewer img{max-height:calc(100dvh - 160px);width:auto;max-width:min(1200px,100%);border-radius:10px}
+.viewer p{color:#E6EEE8;margin:14px 0 0;font-weight:700}
+.viewer p span{color:#93AE9F;font-weight:500;margin-left:8px}
+.viewer .ib{color:#fff;position:absolute;background:rgba(255,255,255,.08)}
+.viewer .ib:hover{background:rgba(255,255,255,.18)}
+.v-x{right:16px;top:14px}
+.v-p{left:16px;top:50%}
+.v-n{right:16px;top:50%}
+.scrim{display:none}
+
+@media (max-width:1180px){
+  .app,.app.no-profile{grid-template-columns:280px minmax(0,1fr)}
+  .app.no-profile .profile{display:block}
+  .profile{position:fixed;right:0;top:0;bottom:0;width:min(360px,92vw);z-index:40;transform:translateX(100%);visibility:hidden;transition:transform .28s ease,visibility .28s}
+  .app.show-profile .profile{transform:none;visibility:visible;box-shadow:-10px 0 40px rgba(10,26,19,.2)}
+  .pf-top .x{display:grid}
+  .scrim{position:fixed;inset:0;background:rgba(10,26,19,.4);z-index:30}
+  .app.show-profile .scrim,.app.show-rooms .scrim{display:block}
+}
+@media (max-width:760px){
+  .app,.app.no-profile{grid-template-columns:minmax(0,1fr)}
+  .rooms{position:fixed;left:0;top:0;bottom:0;width:min(340px,88vw);z-index:40;transform:translateX(-100%);visibility:hidden;transition:transform .28s ease,visibility .28s}
+  .app.show-rooms .rooms{transform:none;visibility:visible}
+  .rooms-h .x{display:grid;color:#fff}
+  .rooms-h .x:hover{background:var(--pine2)}
+  .back{display:grid}
+  .chat-h{padding:0 8px 0 4px;gap:8px}
+  .thread{padding:14px 12px 8px}
+  .chips{padding:8px 12px}
+  .chips .in2{flex-wrap:nowrap;width:max-content;min-width:100%}
+  .composer{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .b{font-size:14.5px}
+  .col{max-width:calc(100% - 46px)}
+  .strip a{width:104px}
+  .nums b{font-size:26px}
+  model-viewer{height:240px}
+  .v-p,.v-n{top:auto;bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mk" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#2F6A50"/><path d="M13 26a7 7 0 0 1 14 0" fill="#8FD3A3"/><path d="M9 26h22M20 9v9M16.5 12.5 20 9l3.5 3.5" stroke="#FBFAF4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="yt" viewBox="0 0 24 24"><path d="M8 6.5v11l9-5.5z" fill="currentColor"/></symbol>
+  <symbol id="ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.8" cy="7.2" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="th" viewBox="0 0 24 24"><path d="M15.5 11.2c-.3-2.2-1.7-3.3-3.6-3.3-1.6 0-2.8.7-3.4 1.9M16 12.4c0 3-1.6 4.6-3.9 4.6-1.8 0-3-1-3-2.4 0-1.6 1.5-2.5 3.6-2.5 2.6 0 5.3.8 5.3 3.4 0 2.4-2.3 4.5-6 4.5-4.2 0-6.5-3-6.5-8s2.3-8 6.5-8c3.4 0 5.6 1.9 6.3 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="paw" viewBox="0 0 24 24"><circle cx="7" cy="9" r="2" fill="currentColor"/><circle cx="11" cy="6" r="2" fill="currentColor"/><circle cx="15.5" cy="6.5" r="2" fill="currentColor"/><circle cx="18.5" cy="10.5" r="2" fill="currentColor"/><path d="M8 16.5c0-2.6 2.2-5 4.6-5s4.9 2.2 4.9 4.8c0 2-1.6 2.9-3.2 2.4-1-.3-1.6-.3-2.6 0C10 19.2 8 18.6 8 16.5z" fill="currentColor"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4.5 7.5 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <aside class="rooms" aria-label="대화방 목록">
+    <div class="rooms-h">
+      <div><h1>라윗모 톡</h1><small>라이즈위드모어와 나누는 대화</small></div>
+      <button class="ib x" type="button" data-close aria-label="대화방 목록 닫기"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <label class="find"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="#fff" stroke-width="2"/><path d="m16 16 4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" placeholder="대화방 찾기" aria-label="대화방 찾기"></label>
+    <ul class="list" id="roomList"></ul>
+    <div class="rooms-f">대화는 이 화면에서만 오가요. 저장되거나 어디로 보내지지 않아요.</div>
+  </aside>
+
+  <main class="chat" aria-label="대화">
+    <header class="chat-h">
+      <button class="ib back" type="button" id="openRooms" aria-label="대화방 목록 열기"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="av sm" id="hAv"><svg><use href="#mk"/></svg></span>
+      <div class="who"><b id="hName">라윗모</b><small><i></i><span id="hSub">라윗모 봇이 자동으로 답해요</span></small></div>
+      <button class="ib" type="button" id="toggleProfile" aria-label="프로필 보기"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.3" fill="currentColor"/></svg></button>
+    </header>
+    <div class="threads" id="threads" aria-live="polite"></div>
+    <div class="chips" id="chips" role="group" aria-label="빠른 답장"><div class="in2"></div></div>
+    <div class="composer">
+      <form id="form" autocomplete="off">
+        <input id="msg" type="text" maxlength="400" placeholder="궁금한 낱말을 적어 보세요 (예: 장난감, 가디언, 주소)" aria-label="메시지 입력">
+        <button class="send" type="submit" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m12 13 8-9" stroke="currentColor" stroke-width="2"/></svg></button>
+      </form>
+    </div>
+  </main>
+
+  <aside class="profile" aria-label="라윗모 프로필">
+    <div class="pf-top">
+      <button class="ib x" type="button" data-close aria-label="프로필 닫기"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <span class="av"><svg><use href="#mk"/></svg></span>
+      <h2>라윗모</h2>
+      <p>라이즈위드모어 주식회사 (RiseWithMore)<br>3D와 AI로 서비스를 만드는 서울의 기술 회사.<br>만드는 과정을 그대로 기록해요.</p>
+    </div>
+    <div class="pf-sec">
+      <h3>펫스타웨이 사진 <b>8</b></h3>
+      <div class="shared" id="shared"></div>
+    </div>
+    <div class="pf-sec">
+      <h3>링크</h3>
+      <ul class="pf-links">
+        <li><a href="https://petstarway.com/" target="_blank" rel="noopener"><span class="k" style="background:#6B4FA0"><svg width="18" height="18"><use href="#paw"/></svg></span>펫스타웨이<small>petstarway.com</small></a></li>
+        <li><a href="https://www.youtube.com/@risewithmore-v3z" target="_blank" rel="noopener"><span class="k" style="background:#C8402F"><svg width="18" height="18"><use href="#yt"/></svg></span>YouTube 라윗모<small>쇼츠</small></a></li>
+        <li><a href="https://www.instagram.com/risewithmore" target="_blank" rel="noopener"><span class="k" style="background:#A2477B"><svg width="18" height="18"><use href="#ig"/></svg></span>Instagram<small>@risewithmore</small></a></li>
+        <li><a href="https://www.threads.com/@risewithmore" target="_blank" rel="noopener"><span class="k" style="background:#22302A"><svg width="18" height="18"><use href="#th"/></svg></span>Threads<small>@risewithmore</small></a></li>
+        <li><a href="mailto:kimmc@risewithmore.com"><span class="k" style="background:var(--moss)"><svg width="18" height="18"><use href="#mail"/></svg></span>kimmc@risewithmore.com</a></li>
+      </ul>
+    </div>
+    <footer class="legal">
+      <strong>라이즈위드모어 주식회사</strong><br>
+      대표 김민찬<br>
+      사업자등록번호 833-87-03859<br>
+      통신판매업 신고 2026-서울영등포-2818<br>
+      <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=8338703859" target="_blank" rel="noopener">사업자정보 확인</a><br>
+      서울특별시 영등포구 선유동2로 74, 11층 L29호(당산동5가, 다모어타워)<br>
+      <a href="mailto:kimmc@risewithmore.com">kimmc@risewithmore.com</a> · <a href="tel:01058401229">010-5840-1229</a><br>
+      © 2026 RiseWithMore Inc. All rights reserved.<br>
+      프로그램 화면과 영상은 실제 화면입니다.
+    </footer>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="ib v-x" type="button" id="vX" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="ib v-p" type="button" id="vP" aria-label="이전 사진"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <img id="vImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">
+  <p id="vCap"></p>
+  <button class="ib v-n" type="button" id="vN" aria-label="다음 사진"><svg width="22" height="22" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+</div>
+
+<!-- 검색용 정적 본문: 대화로 보여 주는 내용과 같음 -->
+<article class="seo">
+  <h1>라이즈위드모어 (RiseWithMore), 줄여서 라윗모</h1>
+  <p>3D와 AI로 서비스를 만드는 서울의 기술 회사입니다. 반려동물 3D 추모 공간 펫스타웨이와 AI 시스템 DOMINION을 만들고, 만드는 과정을 그대로 기록합니다(Build in Public).</p>
+  <h2>라윗모는 이런 회사예요</h2>
+  <p>라이즈위드모어는 반려동물 3D 추모 공간 펫스타웨이를 만듭니다. 직접 만든 AI 시스템 DOMINION으로 작은 팀이 3D 월드, 서버, 결제까지 전부 직접 개발하고, 지금은 두 번째 프로젝트 서울포르마를 준비하고 있습니다. 대표는 김민찬(26살)이고, 9년 차 개발자가 CTO로 합류했습니다.</p>
+  <h2>펫스타웨이</h2>
+  <p>반려동물 3D 추모 공간입니다. 3D 테마 월드 8개(별빛 벚꽃 정원, 테마 월드 02~08), 9개 언어(한국어, 영어, 일본어, 중국어 간체·번체, 스페인어, 프랑스어, 독일어, 베트남어). 앱 설치 없이 휴대폰과 PC 브라우저에서 바로 들어갑니다. 아이의 사진과 이름, 편지를 3D 공간의 자리에 남길 수 있고, 헌화·편지, 3D 장난감 만들기를 할 수 있습니다. <a href="https://petstarway.com/">petstarway.com</a></p>
+  <h2>DOMINION</h2>
+  <p>회사 일을 돌리는 AI 프로그램으로, 직접 만들어 씁니다. 펫스타웨이 개발과 운영도 이 위에서 돌아갑니다. 12월 작업 기록 419건. 여러 AI를 하나로: Claude, Codex, DOMINION AI, Gemini, 로컬 Qwen3 (5종, 못 하면 다음 AI로), AI 호출 1,014, 다음 AI로 넘김 116, 개인정보는 로컬 AI만. AI 직원 자동화: AI 직원 12, 콘텐츠 팀 순서 Intel, Editor, Growth, Briefing, 03:30 밤마다 스스로 돌아보기. 말로 맡기는 비서: "도미니언," 하고 부름, 명령 글자 오류 1.88% (전 4.75%), 한 마디 알아듣는 시간 0.19초, 받아쓰기는 회사 PC에서. Guardian 안전 검사: 검사 기록 2,798, 대표에게 물음 271, 막음 22, 잠금 29. 대표 승인이 필요한 일: 돈·결제, 밖으로 보내기, 지우기, 로그인·계정, 운영 서버·AWS. 숫자는 DOMINION 실제 기록에서 셌습니다(2026년 12월 19일 ~ 2027년 1월 2일).</p>
+  <h3>DOMINION OBJECT</h3>
+  <p>직접 만든 3D 생성 프로그램입니다. 글이나 사진으로 3D 모델을 만들고 STL(3D 프린트) 등으로 내려받습니다. 예시 카메라 모델은 사진 2장으로 39초 만에 만든 실제 결과물입니다.</p>
+  <h3>추억의 장난감 만들기</h3>
+  <p>펫스타웨이 미리보기의 추억 공방에서 오리 사진 1장을 올리면 3D 장난감이 만들어져 아이 자리에 놓입니다. 사진 업로드(비공개 저장소에 보관), AI 사진 검사, 결제 확인(서버 검증), 3D 제작, 진행 확인, 보관·배치.</p>
+  <h2>서울포르마</h2>
+  <p>라이즈위드모어의 두 번째 프로젝트로, 준비 중입니다.</p>
+  <h2>채널</h2>
+  <p>유튜브 쇼츠와 인스타그램 릴스로 회사의 일상과 만드는 과정을 올립니다. <a href="https://www.youtube.com/@risewithmore-v3z">YouTube 라윗모</a>, <a href="https://www.instagram.com/risewithmore">Instagram @risewithmore</a>, <a href="https://www.threads.com/@risewithmore">Threads @risewithmore</a>.</p>
+  <h2>문의</h2>
+  <p>이메일 kimmc@risewithmore.com, 전화 010-5840-1229, 사무실 서울 영등포구 선유동2로 74, 11층 L29호 (다모어타워).</p>
+  <footer>라이즈위드모어 주식회사 · 대표 김민찬 · 사업자등록번호 833-87-03859 · 통신판매업 신고 2026-서울영등포-2818 · 서울특별시 영등포구 선유동2로 74, 11층 L29호(당산동5가, 다모어타워) · kimmc@risewithmore.com · 010-5840-1229 · © 2026 RiseWithMore Inc.</footer>
+</article>
+
+<script>
+(() => {
+'use strict';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, el = document) => el.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tfmt = d => { let h = d.getHours(); const ap = h < 12 ? '오전' : '오후'; h = h % 12 || 12; return `${ap} ${h}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const MARK = '<svg><use href="#mk"/></svg>';
+const EXT = 'target="_blank" rel="noopener"';
+
+const PHOTOS = [1,2,3,4,5,6,7,8].map(n => ({ src: `assets/psw-theme${n}.webp`, name: n === 1 ? '별빛 벚꽃 정원' : `테마 월드 0${n}` }));
+const SHORTS = [
+  ['bigq26H6P4Y', '삼성 AI 안경 끼고 실제로 영어로 대화해본다면? (feat. 감격의 부자상봉)', '조회 8.7만'],
+  ['4e0D8ocmk0E', '토스 이태양 대표님 만나고 결심했어요, 제대로 미쳐보겠다고'],
+  ['AKgnYCtrDWE', '엄청난 분이 CTO로 들어왔습니다'],
+  ['Uysg0FbEVZw', '어쩌다 26살 대표 밑에서 일하게 됐습니다'],
+  ['JpBi_RKU-GI', '우리보다 더 자유로운 회사 다니시는 분..? 신입사원의 이틀 차 출근로그'],
+  ['Z1AcDJloSPU', '대표님 쓰러질듯한 케이스 언박싱 · 서버실 구축 3편'],
+  ['6BdHgF4tsHU', '19살 예비창업자님과의 커피챗'],
+];
+const REELS = [
+  ['DhNm8BIqgfo', '개인정보 유출, 최대한 막아드릴게요!'],
+  ['DhPzgnIKKSq', '개인정보 진심남!!'],
+  ['DhDWwnEq1HR', '터미네이터 하나 장만했습니다'],
+  ['Dg7nhrwq5P4', '이거 그린라이트인가요? (클로드가 혼자 편집한 영상)'],
+];
+
+/* 메시지 조각 만들기 */
+const P = (...t) => ({ html: t.map(x => `<p>${x}</p>`).join('') });
+const album = (from = 0) => {
+  const show = [0, 1, 2, 3].map(i => (from + i) % 8);
+  return show.map((i, k) => `<button type="button" data-photo="${i}" aria-label="${PHOTOS[i].name} 크게 보기"><img src="${PHOTOS[i].src}" alt="펫스타웨이 ${PHOTOS[i].name} 실제 화면" loading="lazy">${k === 3 ? '<span class="more">+4</span>' : ''}</button>`).join('');
+};
+const ytLink = (id, title, desc) => `<a class="link" href="https://www.youtube.com/shorts/${id}" ${EXT}><span class="th v"><img src="assets/yt-${id}.webp" alt="" loading="lazy"></span><span class="bd"><strong>${title}</strong><span>${desc}</span><em>youtube.com</em></span></a>`;
+const numCard = (items, note) => `<div class="nums">${items.map(([n, l, full]) => `<div${full ? ' class="full"' : ''}><b data-count="${n}">${n}</b><span>${l}</span></div>`).join('')}</div>${note ? `<p class="note">${note}</p>` : ''}`;
+const RANGE = '숫자는 DOMINION 실제 기록에서 셌어요 (2026년 12월 19일 ~ 2027년 1월 2일).';
+const C = (label, topic) => ({ label, topic });
+const HOME = [C('회사가 궁금해요','company'), C('펫스타웨이','petstarway'), C('DOMINION','dominion'), C('서울포르마','seoulforma'), C('채널','channels'), C('연락하기','contact')];
+const DOMC = [C('여러 AI를 하나로','multi'), C('AI 직원','staff'), C('말로 맡기는 비서','voice'), C('Guardian 안전 검사','guardian'), C('DOMINION OBJECT','object'), C('장난감 만들기','toy'), C('처음으로','home')];
+const TYPES = ['펫스타웨이 제휴 · 협업', '투자', '기타'];
+const contactInfo = `<div class="ttl">바로 연락하기</div><dl class="info"><dt>이메일</dt><dd><a href="mailto:kimmc@risewithmore.com">kimmc@risewithmore.com</a></dd><dt>전화</dt><dd><a href="tel:01058401229">010-5840-1229</a></dd><dt>사무실</dt><dd>서울 영등포구 선유동2로 74, 11층 L29호 (다모어타워)</dd></dl>`;
+
+const T = {
+  intro: () => [
+    P('안녕하세요, 라윗모예요.'),
+    P('RiseWithMore, 줄여서 라윗모. 3D와 AI로 서비스를 만드는 서울의 기술 회사예요.'),
+    { cls: 'wide', html: `<div class="ttl">지금 만드는 것</div><div class="list-card">
+      <button type="button" data-topic="petstarway"><span class="k"><img src="assets/psw-theme1.webp" alt=""></span><strong>펫스타웨이</strong><span>반려동물 3D 추모 공간</span></button>
+      <button type="button" data-topic="dominion"><span class="k" style="background:#0F2A20">D</span><strong>DOMINION</strong><span>회사 일을 돌리는 AI 프로그램, 직접 만들어 씀</span></button>
+      <button type="button" data-topic="seoulforma"><span class="k" style="background:#7D8F84">S</span><strong>서울포르마</strong><span>두 번째 프로젝트, 준비 중</span></button></div>` },
+    { cls: 'wide media', html: `<div class="album">${album(0)}</div><div class="cap">펫스타웨이 3D 테마 월드, 실제 화면이에요. 눌러서 크게 보세요.</div>` },
+    P('무엇이 궁금하세요? 아래에서 골라도 되고, 궁금한 낱말을 그냥 적어도 돼요.'),
+    { chips: HOME },
+  ],
+  home: () => [P('다른 것도 물어보세요. 낱말 하나만 적어도 알아들어요.'), { chips: HOME }],
+  company: () => [
+    P('라이즈위드모어 주식회사는 반려동물 3D 추모 공간 펫스타웨이를 만들어요.'),
+    P('직접 만든 AI 시스템 DOMINION으로 작은 팀이 3D 월드, 서버, 결제까지 전부 직접 개발해요.', '지금은 두 번째 프로젝트 서울포르마를 준비하고 있고요.'),
+    P('만드는 과정은 숨기지 않고 그대로 기록해요. Build in Public이라고 불러요.'),
+    { chips: [C('누가 만들어요?','people'), C('회사 정보','biz'), C('펫스타웨이','petstarway'), C('DOMINION','dominion'), C('처음으로','home')] },
+  ],
+  people: () => [
+    P('대표는 김민찬이에요. 26살 대표와 일하는 이야기가 쇼츠에 있어요.'),
+    { cls: 'wide', html: ytLink('Uysg0FbEVZw', '어쩌다 26살 대표 밑에서 일하게 됐습니다', 'YouTube 쇼츠 · 라윗모') },
+    P('9년 차 개발자가 CTO로 합류했어요.'),
+    { cls: 'wide', html: ytLink('AKgnYCtrDWE', '엄청난 분이 CTO로 들어왔습니다', 'YouTube 쇼츠 · 라윗모') },
+    { chips: HOME },
+  ],
+  biz: () => [
+    { cls: 'wide', html: `<div class="ttl">회사 정보</div><dl class="info"><dt>상호</dt><dd>라이즈위드모어 주식회사</dd><dt>대표</dt><dd>김민찬</dd><dt>사업자등록번호</dt><dd>833-87-03859</dd><dt>통신판매업</dt><dd>2026-서울영등포-2818</dd><dt>주소</dt><dd>서울특별시 영등포구 선유동2로 74, 11층 L29호(당산동5가, 다모어타워)</dd><dt>이메일</dt><dd><a href="mailto:kimmc@risewithmore.com">kimmc@risewithmore.com</a></dd><dt>전화</dt><dd><a href="tel:01058401229">010-5840-1229</a></dd></dl><a class="btn ghost" href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=8338703859" ${EXT}>사업자정보 확인</a>` },
+    { chips: HOME },
+  ],
+  address: () => [P('사무실은 서울특별시 영등포구 선유동2로 74, 11층 L29호(당산동5가, 다모어타워)에 있어요.'), { cls: 'wide', html: contactInfo }, { chips: HOME }],
+  petstarway: () => [
+    P('펫스타웨이는 반려동물 3D 추모 공간이에요.', '아이의 사진과 이름, 편지를 3D 공간의 자리에 남길 수 있어요.'),
+    { cls: 'wide media', html: `<div class="album">${album(0)}</div><div class="cap">3D 테마 월드 8곳, 실제 화면이에요. 눌러서 크게 보세요.</div>` },
+    { html: '<p>앱 설치 없이 휴대폰과 PC 브라우저에서 바로 들어가요. 거기서 할 수 있는 일이에요.</p><div class="pills"><span>추모 자리 등록</span><span>헌화 · 편지</span><span>3D 장난감 만들기</span></div>' },
+    { cls: 'wide', html: `<a class="link big" href="https://petstarway.com/" ${EXT}><span class="th"><img src="assets/psw-theme1.webp" alt="" loading="lazy"></span><span class="bd"><strong>펫스타웨이 들어가기</strong><span>반려동물 3D 추모 공간. 3D 테마 월드 8개, 9개 언어.</span><em>petstarway.com</em></span></a>` },
+    { chips: [C('테마 이름','themes'), C('9개 언어','lang'), C('장난감 만들기','toy'), C('처음으로','home')] },
+  ],
+  themes: () => [
+    P("첫 테마는 '별빛 벚꽃 정원'이에요. 나머지는 테마 월드 02부터 08까지예요."),
+    { cls: 'wide media', html: `<div class="album">${album(4)}</div><div class="cap">테마 월드 05~08. 눌러서 넘겨 보세요.</div>` },
+    { chips: [C('9개 언어','lang'), C('장난감 만들기','toy'), C('처음으로','home')] },
+  ],
+  lang: () => [
+    { html: '<p>펫스타웨이 화면과 안내는 9개 언어로 볼 수 있어요.</p><div class="pills"><span>한국어</span><span>English</span><span>日本語</span><span>简体中文</span><span>繁體中文</span><span>Español</span><span>Français</span><span>Deutsch</span><span>Tiếng Việt</span></div>' },
+    { chips: [C('테마 이름','themes'), C('장난감 만들기','toy'), C('처음으로','home')] },
+  ],
+  dominion: () => [
+    P('DOMINION은 회사 일을 돌리는 AI 프로그램이에요. 직접 만들어 써요.', '펫스타웨이 개발과 운영도 이 위에서 돌아가요.'),
+    { cls: 'wide', html: '<div class="ttl">DOMINION 기록</div>' + numCard([['419', '12월 작업 기록'], ['12', 'AI 직원'], ['1,014', 'AI 호출'], ['116', '다음 AI로 넘김'], ['2,798', 'Guardian 검사 기록', 1]], RANGE) },
+    P('어느 쪽이 더 궁금하세요?'),
+    { chips: DOMC },
+  ],
+  multi: () => [
+    { html: '<p>Claude, Codex, Gemini, 로컬 AI 중 일에 맞는 AI에게 맡기고, 한도나 오류가 나면 다음 AI로 넘겨 멈추지 않아요.</p><div class="chain"><span>Claude</span><em>›</em><span>Codex</span><em>›</em><span>DOMINION AI</span><em>›</em><span>Gemini</span><em>›</em><span>로컬 Qwen3</span></div>' },
+    { cls: 'wide', html: numCard([['1,014', 'AI 호출'], ['116', '다음 AI로 넘김']], RANGE) },
+    P('개인정보가 든 일은 회사 PC 안의 로컬 AI만 다뤄요.'),
+    { chips: DOMC },
+  ],
+  staff: () => [
+    P('AI 직원들이 정해 둔 순서와 시간표대로 이어서 일하고, 결과를 스스로 검증해요. 한 일은 날짜별 기록으로 남아요.'),
+    { html: '<p>콘텐츠 팀은 이 순서로 일해요.</p><div class="chain"><span>Intel</span><em>›</em><span>Editor</span><em>›</em><span>Growth</span><em>›</em><span>Briefing</span></div>' },
+    { cls: 'wide', html: numCard([['12', 'AI 직원'], ['03:30', '밤마다 스스로 돌아보기'], ['419', '12월 작업 기록', 1]]) },
+    { chips: DOMC },
+  ],
+  voice: () => [
+    P('"도미니언," 하고 부르면 대답하고, 말로 시킨 일을 브라우저와 PC 화면에서 직접 해요.'),
+    { cls: 'wide', html: numCard([['1.88%', '명령 글자 오류 (전 4.75%)'], ['0.19초', '한 마디 알아듣는 시간']], RANGE) },
+    P('받아쓰기는 회사 PC에서 돌리고, 대표의 말투에 맞춰 학습해요.'),
+    { chips: DOMC },
+  ],
+  guardian: () => [
+    P('AI가 하는 모든 명령을 AI 밖에서 한 번 더 검사해요. AI를 속이려는 글이 보이면 그 일을 잠가요.'),
+    { cls: 'wide', html: numCard([['2,798', '검사 기록'], ['271', '대표에게 물음'], ['22', '막음'], ['29', '잠금']], RANGE) },
+    { html: '<p>이런 일은 대표 승인 없이는 실행되지 않아요.</p><div class="pills"><span>돈 · 결제</span><span>밖으로 보내기</span><span>지우기</span><span>로그인 · 계정</span><span>운영 서버 · AWS</span></div>' },
+    { chips: DOMC },
+  ],
+  object: () => [
+    P('DOMINION OBJECT는 직접 만든 3D 생성 프로그램이에요. 글이나 사진으로 3D 모델을 만들고 STL(3D 프린트) 등으로 내려받아요.'),
+    { cls: 'wide media', html: `<div class="obj"><img src="assets/dominion-object.webp" alt="DOMINION OBJECT로 만든 카메라 3D 모델" loading="lazy" width="1080" height="716"><button class="btn" type="button" data-load3d>3D로 돌려 보기 (1.2MB)</button></div><div class="cap">사진 2장으로 39초 만에 만든 실제 결과물이에요.</div>` },
+    { chips: DOMC },
+  ],
+  toy: () => [
+    P('펫스타웨이 미리보기의 추억 공방에서 오리 사진 1장을 올리면, DOMINION OBJECT가 3D 장난감을 만들어 아이 자리에 놓아요.'),
+    { cls: 'wide media', html: '<video controls muted playsinline preload="none" poster="assets/toy-process-poster.webp" src="assets/toy-process.mp4" aria-label="사진에서 3D 장난감까지 실제 화면 녹화"></video><div class="cap">실제 화면을 녹화했어요. 3D 제작 장면은 실제 걸린 시간 그대로예요. (54초)</div>' },
+    { cls: 'wide', html: '<div class="ttl">사진에서 3D 장난감까지</div><ol class="steps"><li><strong>사진 업로드</strong><span>비공개 저장소에 보관</span></li><li><strong>AI 사진 검사</strong><span>3D로 만들기 알맞은지 확인</span></li><li><strong>결제 확인</strong><span>금액과 주문자를 서버가 검증</span></li><li><strong>3D 제작</strong><span>검증 뒤 모델 제작 시작</span></li><li><strong>진행 확인</strong><span>제작 상황을 자동으로 확인</span></li><li><strong>보관 · 배치</strong><span>보관함과 아이 곁 진열장에</span></li></ol>' },
+    { chips: [C('DOMINION OBJECT','object'), C('펫스타웨이','petstarway'), C('처음으로','home')] },
+  ],
+  seoulforma: () => [
+    P('서울포르마는 라윗모의 두 번째 프로젝트예요.'),
+    P('지금 준비 중이라 보여 드릴 사진이나 자세한 소개는 아직 없어요.'),
+    { chips: HOME },
+  ],
+  channels: () => [
+    P('유튜브 쇼츠와 인스타그램 릴스로 회사의 일상과 만드는 과정을 올려요.'),
+    { cls: 'wide', html: `<a class="sns-h" href="https://www.youtube.com/@risewithmore-v3z/shorts" ${EXT}><span class="k" style="background:#C8402F"><svg width="18" height="18"><use href="#yt"/></svg></span><span><strong>YouTube 라윗모</strong><span>대표의 창업 기록을 쇼츠로 담아요.</span></span></a><div class="strip">${SHORTS.map(([id, t, v]) => `<a href="https://www.youtube.com/shorts/${id}" ${EXT}><span class="sh"><img src="assets/yt-${id}.webp" alt="" loading="lazy">${v ? `<span class="vw">${v}</span>` : ''}</span><p>${esc(t)}</p></a>`).join('')}</div>` },
+    { cls: 'wide', html: `<a class="sns-h" href="https://www.instagram.com/risewithmore" ${EXT}><span class="k" style="background:#A2477B"><svg width="18" height="18"><use href="#ig"/></svg></span><span><strong>Instagram @risewithmore</strong><span>스타트업의 하루와 사무실 이야기.</span></span></a><div class="strip">${REELS.map(([id, t]) => `<a href="https://www.instagram.com/reel/${id}/" ${EXT}><span class="sh"><img src="assets/ig-${id}.webp" alt="" loading="lazy"></span><p>${esc(t)}</p></a>`).join('')}</div>` },
+    { cls: 'wide', html: `<a class="sns-h" href="https://www.threads.com/@risewithmore" ${EXT}><span class="k" style="background:#22302A"><svg width="18" height="18"><use href="#th"/></svg></span><span><strong>Threads @risewithmore</strong><span>짧은 생각과 개발 소식을 전할 곳.</span></span></a><p class="quote">2n살 대표님의 6천만원짜리 창업기. 성공하면 다큐멘터리, 실패하면 인간극장.</p><a class="btn ghost" href="https://www.threads.com/@risewithmore" ${EXT}>스레드 팔로우</a>` },
+    { chips: HOME },
+  ],
+  contact: (r) => { r.form = { step: 'type' }; return [
+    P('협업, 투자, 제휴 무엇이든 좋아요. 여기서 적어 주시면 메일 앱에 그대로 담아 드려요.'),
+    { cls: 'wide', html: contactInfo },
+    P('어떤 문의인가요?'),
+    { chips: [...TYPES.map(t => C(t, 'form')), C('그만두기', 'cancel')] },
+  ]; },
+  cancel: (r) => { r.form = null; return [P('알겠어요. 언제든 다시 "연락하기"를 눌러 주세요.'), { chips: HOME }]; },
+  hello: () => [P('안녕하세요! 무엇이 궁금하세요?'), { chips: HOME }],
+  thanks: () => [P('들러 주셔서 고마워요. 더 궁금한 게 있으면 언제든 적어 주세요.'), { chips: HOME }],
+};
+
+/* 직접 적은 말 알아듣기: 앞에서부터 먼저 맞는 주제 */
+const KW = [
+  ['contact', ['연락','문의','메일','전화','번호','협업','제휴','투자','contact']],
+  ['address', ['주소','사무실','위치','어디','오시는길','찾아가']],
+  ['biz', ['사업자','통신판매','회사정보','법인']],
+  ['people', ['대표','김민찬','cto','씨티오','누가','사람','팀원','개발자']],
+  ['toy', ['장난감','공방','오리','toy']],
+  ['object', ['오브젝트','object','3d모델','카메라','stl','3d생성','3d프린트']],
+  ['guardian', ['가디언','guardian','안전','보안','승인','검사']],
+  ['voice', ['비서','음성','말로','목소리','받아쓰기']],
+  ['staff', ['직원','자동화','intel','editor','growth','briefing','브리핑']],
+  ['multi', ['claude','클로드','codex','코덱스','gemini','제미나이','qwen','로컬','호출']],
+  ['dominion', ['dominion','도미니언','도미니온','인공지능','ai','에이아이']],
+  ['lang', ['언어','영어','일본어','중국어','스페인어','프랑스어','독일어','베트남어','번역']],
+  ['themes', ['테마','월드','정원','벚꽃','사진','화면']],
+  ['petstarway', ['펫스타웨이','petstarway','추모','반려','강아지','고양이','펫','헌화','편지','무지개']],
+  ['seoulforma', ['서울포르마','포르마','seoulforma','두번째','다음프로젝트']],
+  ['channels', ['유튜브','youtube','인스타','instagram','스레드','threads','채널','영상','쇼츠','릴스','sns','구독']],
+  ['company', ['회사','라윗모','라이즈','rise','소개','누구','뭐하','buildinpublic']],
+  ['hello', ['안녕','하이','hello','hi','반가']],
+  ['thanks', ['고마','감사','thank','땡큐']],
+];
+const route = text => { const t = text.toLowerCase().replace(/\s+/g, ''); for (const [topic, ws] of KW) if (ws.some(w => t.includes(w))) return topic; return null; };
+
+/* 대화방 */
+const ROOMS = [
+  { id: 'company', name: '라윗모', av: `<span class="av">${MARK}</span>`, sub: '라윗모 봇이 자동으로 답해요', start: 'intro', pv: '무엇이 궁금하세요?' },
+  { id: 'psw', name: '펫스타웨이', av: '<span class="av"><img src="assets/psw-theme1.webp" alt=""></span>', sub: '반려동물 3D 추모 공간 이야기', start: 'petstarway', pv: '테마 월드 8곳 실제 화면을 보여 드릴게요' },
+  { id: 'dom', name: 'DOMINION', av: '<span class="av d">D</span>', sub: '회사 일을 돌리는 AI 프로그램 이야기', start: 'dominion', pv: '12월 작업 기록 419건' },
+  { id: 'ch', name: '채널', av: '<span class="av c"><svg viewBox="-5 -5 34 34" style="color:#fff"><use href="#yt" width="24" height="24"/></svg></span>', sub: '유튜브 · 인스타그램 · 스레드', start: 'channels', pv: '쇼츠와 릴스로 만드는 과정을 올려요' },
+  { id: 'contact', name: '문의', av: '<span class="av m"><svg viewBox="-8 -8 40 40" style="color:#fff"><use href="#mail" width="24" height="24"/></svg></span>', sub: '적은 내용을 메일 앱으로 보내요', start: 'contact', pv: '협업 · 투자 · 제휴 문의' },
+];
+const S = {};
+const threadsEl = $('#threads'), chipsEl = $('#chips .in2'), listEl = $('#roomList');
+let cur = null;
+const today = new Date();
+const dayLabel = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일 ${'일월화수목금토'[today.getDay()]}요일`;
+
+ROOMS.forEach(rm => {
+  const th = document.createElement('div');
+  th.className = 'thread';
+  th.innerHTML = `<div class="in"><div class="day"><span>${dayLabel}</span></div></div>`;
+  threadsEl.appendChild(th);
+  const li = document.createElement('li');
+  li.innerHTML = `<button class="room" type="button" data-room="${rm.id}">${rm.av}<span class="rt"><span class="rn"><b>${rm.name}</b><time></time></span><span class="pv"><span>${rm.pv}</span><i class="badge dot" aria-label="새 대화"></i></span></span></button>`;
+  listEl.appendChild(li);
+  S[rm.id] = { rm, th, inner: th.firstChild, li, chain: Promise.resolve(), chips: [], last: null, lastMeta: null, unread: 0, started: false, form: null, busy: 0 };
+});
+
+const scrollEnd = r => { if (r === S[cur]) requestAnimationFrame(() => { r.th.scrollTop = r.th.scrollHeight; }); };
+const badge = r => { const b = $('.badge', r.li); if (r.unread) { b.className = 'badge'; b.textContent = r.unread; b.hidden = false; b.setAttribute('aria-label', `안 읽은 메시지 ${r.unread}개`); } else if (r.started) b.hidden = true; };
+const preview = (r, html) => { const tmp = document.createElement('div'); tmp.innerHTML = html; const t = ((tmp.querySelector('.ttl, p, .cap, strong') || tmp).textContent || '').replace(/\s+/g, ' ').trim(); if (t) $('.pv span', r.li).textContent = t; $('time', r.li).textContent = tfmt(new Date()); };
+
+function addBot(r, step) {
+  const first = r.last !== 'bot';
+  const row = document.createElement('div');
+  row.className = 'row' + (first ? ' first gap' : '') + (RM ? '' : ' pop');
+  const time = tfmt(new Date());
+  row.innerHTML = `${first ? `<span class="av sm">${MARK}</span>` : '<span class="spacer"></span>'}<div class="col">${first ? '<div class="nm">라윗모</div>' : ''}<div class="line"><div class="b ${step.cls || ''}">${step.html}</div><span class="meta">${time}</span></div></div>`;
+  if (r.last === 'bot' && r.lastMeta && r.lastMeta.textContent === time) r.lastMeta.hidden = true;
+  r.lastMeta = $('.meta', row);
+  r.inner.appendChild(row);
+  r.last = 'bot';
+  countUp(row);
+  preview(r, step.html);
+  if (r !== S[cur]) { r.unread++; badge(r); }
+  scrollEnd(r);
+}
+function addMe(r, text) {
+  const row = document.createElement('div');
+  row.className = 'row me' + (r.last !== 'me' ? ' gap' : '') + (RM ? '' : ' pop');
+  row.innerHTML = `<div class="col"><div class="line"><div class="b"></div><span class="meta"><span class="rd">전송됨</span>${tfmt(new Date())}</span></div></div>`;
+  $('.b', row).textContent = text;
+  r.inner.appendChild(row);
+  r.last = 'me'; r.lastMeta = null;
+  $('.pv span', r.li).textContent = text;
+  scrollEnd(r);
+  return $('.rd', row);
+}
+function countUp(row) {
+  if (RM) return;
+  row.querySelectorAll('[data-count]').forEach(el => {
+    const raw = el.dataset.count, m = raw.match(/^([\d,]+(?:\.\d+)?)(.*)$/);
+    if (!m || raw.includes(':')) return;
+    const target = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, tail = m[2], comma = m[1].includes(',');
+    const t0 = performance.now(), dur = 900;
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / dur), v = target * (1 - Math.pow(1 - k, 3));
+      let s = v.toFixed(dec); if (comma) s = Number(s).toLocaleString('en-US');
+      el.textContent = k < 1 ? s + tail : raw;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+function play(r, steps) {
+  r.chain = r.chain.then(async () => {
+    r.busy++; if (r === S[cur]) renderChips();
+    for (const step of steps) {
+      if (step.chips) { r.chips = step.chips; continue; }
+      const text = step.html.replace(/<[^>]+>/g, '');
+      const ms = RM ? 180 : Math.min(1500, Math.max(520, 320 + text.length * 14));
+      const typing = document.createElement('div');
+      typing.className = 'row typing' + (r.last !== 'bot' ? ' gap' : '');
+      typing.setAttribute('aria-label', '라윗모가 입력 중');
+      typing.innerHTML = `${r.last !== 'bot' ? `<span class="av sm">${MARK}</span>` : '<span class="spacer"></span>'}<div class="col"><div class="b"><i></i><i></i><i></i></div></div>`;
+      r.inner.appendChild(typing); scrollEnd(r);
+      await wait(ms);
+      typing.remove();
+      addBot(r, step);
+      await wait(RM ? 0 : 160);
+    }
+    r.busy--; if (r === S[cur]) renderChips();
+  });
+  return r.chain;
+}
+function renderChips() {
+  const r = S[cur];
+  chipsEl.innerHTML = '';
+  if (r.busy) return;
+  r.chips.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c.label; b.dataset.topic = c.topic; chipsEl.appendChild(b); });
+}
+
+function userSays(text, topic) {
+  const r = S[cur];
+  text = text.trim(); if (!text) return;
+  const rd = addMe(r, text);
+  r.chips = []; renderChips();
+  setTimeout(() => { rd.textContent = '읽음'; }, RM ? 100 : 450);
+  if (topic === 'cancel') return play(r, T.cancel(r));
+  if (topic) r.form = null; // 다른 주제를 누르면 문의 쓰기는 멈춤
+  if (r.form) return play(r, formStep(r, text));
+  topic = topic || route(text);
+  const steps = topic && T[topic] ? T[topic](r) : [P(`'${esc(text)}'는 아직 못 알아들었어요.`, '이런 낱말은 알아들어요: 펫스타웨이, 장난감, 가디언, 비서, 채널, 주소, 연락.'), { chips: HOME }];
+  return play(r, steps);
+}
+function formStep(r, text) {
+  const f = r.form;
+  if (f.step === 'type') { f.type = text; f.step = 'name'; return [P('이름이나 회사 이름을 적어 주세요.'), { chips: [C('그만두기', 'cancel')] }]; }
+  if (f.step === 'name') { f.name = text; f.step = 'body'; return [P(`${esc(text)} 님, 반가워요. 이제 내용을 적어 주세요. 길어도 괜찮아요.`), { chips: [C('그만두기', 'cancel')] }]; }
+  r.form = null;
+  const subject = `[라윗모 문의] ${f.type} - ${f.name}`;
+  const body = `문의 종류: ${f.type}\n이름 · 회사: ${f.name}\n\n${text}`;
+  const href = `mailto:kimmc@risewithmore.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return [
+    { cls: 'wide', html: `<div class="ttl">이렇게 보낼게요</div><div class="summary">${esc(body)}</div><a class="btn" href="${href}"><svg width="18" height="18"><use href="#mail"/></svg>메일 앱으로 보내기</a>` },
+    P('버튼을 누르면 적은 내용이 담긴 메일 앱이 열려요. 메일 앱에서 보내야 전달돼요.'),
+    { chips: HOME },
+  ];
+}
+
+/* 방 열기 */
+const app = $('#app');
+function openRoom(id) {
+  if (cur === id) { closeDrawers(); return; }
+  if (cur) { S[cur].th.classList.remove('on'); $('.room', S[cur].li).removeAttribute('aria-current'); }
+  cur = id;
+  const r = S[id];
+  r.th.classList.add('on');
+  $('.room', r.li).setAttribute('aria-current', 'true');
+  $('#hName').textContent = r.rm.name;
+  $('#hSub').textContent = r.rm.sub;
+  $('#hAv').outerHTML = r.rm.av.replace('class="av', 'id="hAv" class="av sm');
+  r.unread = 0;
+  if (!r.started) { r.started = true; play(r, T[r.rm.start](r)); }
+  badge(r);
+  renderChips();
+  r.th.scrollTop = r.th.scrollHeight;
+  closeDrawers();
+}
+const closeDrawers = () => app.classList.remove('show-rooms', 'show-profile');
+
+/* 사진 보기 */
+const viewer = $('#viewer'); let vi = 0, lastFocus = null;
+const showPhoto = i => { vi = (i + 8) % 8; $('#vImg').src = PHOTOS[vi].src; $('#vImg').alt = `펫스타웨이 ${PHOTOS[vi].name} 실제 화면`; $('#vCap').innerHTML = `${PHOTOS[vi].name}<span>${vi + 1} / 8</span>`; };
+const openViewer = i => { lastFocus = document.activeElement; showPhoto(i); viewer.classList.add('on'); $('#vX').focus(); };
+const closeViewer = () => { viewer.classList.remove('on'); if (lastFocus) lastFocus.focus(); };
+$('#vX').onclick = closeViewer; $('#vP').onclick = () => showPhoto(vi - 1); $('#vN').onclick = () => showPhoto(vi + 1);
+viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
+$('#shared').innerHTML = PHOTOS.map((p, i) => `<button type="button" data-photo="${i}" aria-label="${p.name} 크게 보기"><img src="${p.src}" alt="" loading="lazy"></button>`).join('');
+
+/* 3D 모델은 누를 때만 불러옴 */
+function load3d(btn) {
+  const box = btn.closest('.obj');
+  if (!customElements.get('model-viewer')) {
+    const s = document.createElement('script'); s.type = 'module';
+    s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
+    document.head.appendChild(s);
+  }
+  box.innerHTML = `<model-viewer src="assets/dominion-camera.glb" alt="DOMINION OBJECT로 만든 카메라 3D 모델" camera-controls ${RM ? '' : 'auto-rotate'} shadow-intensity="1" exposure="1.1" poster="assets/dominion-object.webp"></model-viewer>`;
+  scrollEnd(S[cur]);
+}
+
+/* 이벤트 */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-room],[data-topic],[data-photo],[data-load3d],[data-close]');
+  if (!t) return;
+  if (t.dataset.room) return openRoom(t.dataset.room);
+  if (t.dataset.photo) return openViewer(+t.dataset.photo);
+  if (t.hasAttribute('data-load3d')) return load3d(t);
+  if (t.hasAttribute('data-close')) return closeDrawers();
+  if (t.dataset.topic) {
+    const topic = t.dataset.topic, label = t.classList.contains('chip') ? t.textContent : $('strong', t)?.textContent || t.textContent;
+    userSays(label, topic === 'form' ? null : topic);
+  }
+});
+$('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#msg').value; $('#msg').value = ''; userSays(v); });
+$('#openRooms').onclick = () => app.classList.add('show-rooms');
+$('#scrim').onclick = closeDrawers;
+$('#toggleProfile').onclick = () => { if (matchMedia('(max-width:1180px)').matches) app.classList.add('show-profile'); else app.classList.toggle('no-profile'); };
+$('#find').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); ROOMS.forEach(rm => { const r = S[rm.id]; r.li.hidden = q && !(rm.name + $('.pv span', r.li).textContent).toLowerCase().includes(q); }); });
+document.addEventListener('keydown', e => {
+  if (viewer.classList.contains('on')) { if (e.key === 'Escape') closeViewer(); if (e.key === 'ArrowLeft') showPhoto(vi - 1); if (e.key === 'ArrowRight') showPhoto(vi + 1); return; }
+  if (e.key === 'Escape') closeDrawers();
+});
+
+openRoom('company');
+
+/* 자체 점검: 낱말 알아듣기 */
+console.assert(route('주소 알려줘') === 'address' && route('장난감 어떻게 만들어요') === 'toy' && route('이메일 주소') === 'contact' && route('도미니언이 뭐야') === 'dominion' && route('ㅁㄴㅇ') === null, 'route check');
+})();
+</script>
+</body>
+</html>
